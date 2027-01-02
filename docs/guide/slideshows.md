@@ -78,6 +78,7 @@ The saved schedules count from the moment you save. If your edit ends the time t
 | A new picture every 3 days | Other, 3 days | Always |
 | Two albums that take turns every 3 days | Once a day | Two schedules, each every 6 days, all day for 3 days, start dates 3 days apart, each with its album |
 | Weekday mornings | Every 30 minutes | Every week, Monday to Friday, 7:00 to 9:00 |
+| Other times on weekdays than at the weekend | Hourly | Two schedules: every week, Monday to Friday, 15:00 to 22:00, and every week, Saturday and Sunday, 9:00 to 23:00 |
 | Only on the first Sunday of the month | Hourly | Every month on the first Sunday, all day |
 | Only during a holiday stay | Hourly | Every day, all day, with a start and an end date |
 
@@ -89,6 +90,23 @@ The saved schedules count from the moment you save. If your edit ends the time t
 - **Switch**: runs while a switch, helper (toggle), binary sensor or schedule of Home Assistant is on, or while it is off.
 
 While a condition does not hold the slideshow sends nothing and the frame keeps its picture and saves battery. When the condition holds again, the picture changes once right away if the last change is older than the interval. A condition cannot be predicted, so the cost line says "at most".
+
+### Different times on workdays and days off
+
+Schedules know the days of the week, but not public holidays. The [Workday](https://www.home-assistant.io/integrations/workday/) sensor of Home Assistant knows them. Create a template helper of the type binary sensor that knows both times:
+
+```jinja
+{% set hour = now().hour %}
+{% if is_state('binary_sensor.workday_sensor', 'on') %}
+  {{ 15 <= hour < 22 }}
+{% else %}
+  {{ 9 <= hour < 23 }}
+{% endif %}
+```
+
+Leave "When?" on "Always" and choose the helper as the switch under "Only when", with "While on".
+
+### When an entity is missing
 
 If the entity of a condition is gone from Home Assistant, the slideshow waits, its row and editor say "Condition missing" and a notice appears under Repairs. Choose another entity or remove the condition; the notice clears itself.
 
