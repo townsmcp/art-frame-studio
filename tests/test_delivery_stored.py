@@ -212,10 +212,28 @@ async def test_a_cloud_that_skips_one_means_the_last_after_a_while(
     await names(env, a)
     await show(env, second)
     await show(env, first.image_id)
+    # However late the cloud hears of it, the time runs from when it names the picture.
+    freezer.tick(TWICE_LASTS * 4)
+    await names(env, a)
     assert env.queue._last_shown()["bluetooth_late"] == [a, b, a]
     freezer.tick(TWICE_LASTS + timedelta(minutes=1))
     await names(env, a)
     assert env.queue._last_shown()["bluetooth_late"] == [a]
+
+
+async def test_a_new_picture_takes_over_from_a_stored_one_at_once(make: Any) -> None:
+    env, link, first, first_key, second_key = await two(make)
+    await names(env, second_key)
+    await show(env, first.image_id)
+    assert env.coordinator.display.cached_key == first_key
+
+    async def report(_delivery: Delivery) -> None:
+        env.frame.displayed = env.frame.album[0]["key"]  # this time the cloud hears of it at once
+        await env.coordinator.async_refresh()
+
+    with patch.object(env.queue, "_see_report", report):
+        _third, third_key = await shown(env, link, 3)
+    assert env.coordinator.display.cached_key == third_key
 
 
 async def test_home_assistant_shows_what_is_on_display(make: Any) -> None:

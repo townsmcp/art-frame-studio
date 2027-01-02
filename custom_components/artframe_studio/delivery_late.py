@@ -8,7 +8,7 @@ what the cloud may still name, in the order the frame got it, the picture on dis
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -28,7 +28,8 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# A picture can be in the list twice (A, B, A). After this long the cloud means the last one.
+# A picture can be in the list twice (A, B, A). Once the cloud has named it this long, it means the
+# last one. Counted from there: the cloud itself can take hours to hear of any of them.
 TWICE_LASTS = timedelta(hours=2)
 
 
@@ -55,13 +56,10 @@ class LateReportMixin:
         status = self._coordinator.data
         return status.reported.object_key if status and status.reported else None
 
-    def _last_delivery(self) -> Delivery | None:
-        shown = [d for d in self._deliveries.values() if d.phase is DeliveryPhase.SHOWN]
-        return max(shown, key=lambda d: d.updated_at, default=None)
-
     def _last_shown(self) -> dict[str, Any]:
         """Return the notes of the delivery the frame showed last."""
-        last = self._last_delivery()
+        shown = [d for d in self._deliveries.values() if d.phase is DeliveryPhase.SHOWN]
+        last = max(shown, key=lambda d: d.updated_at, default=None)
         return self._ctx.get(last.id, {}) if last else {}
 
     def _known_key(self, key: str | None) -> bool:
@@ -78,8 +76,8 @@ class LateReportMixin:
         key = self._reported_key()
         if key not in listed:
             return listed
-        last = self._last_delivery()
-        if last is not None and dt_util.utcnow() - last.updated_at > TWICE_LASTS:
+        since = self._last_shown().get("bluetooth_named")
+        if since and dt_util.utcnow() - datetime.fromisoformat(since) > TWICE_LASTS:
             return listed[len(listed) - 1 - listed[::-1].index(key) :]
         return listed[listed.index(key) :]
 
@@ -119,7 +117,12 @@ class LateReportMixin:
         if not left or left == [key]:
             # The cloud names what is on display again, or somebody chose another picture.
             self._told_over()
-        if left != listed:
+        named = notes.get("bluetooth_named")
+        if key != notes.get("bluetooth_key"):
+            notes.pop("bluetooth_named", None)
+        elif named is None:
+            notes["bluetooth_named"] = dt_util.utcnow().isoformat()
+        if left != listed or named != notes.get("bluetooth_named"):
             notes["bluetooth_late"] = left
             # Home Assistant does not unload its entries when it stops, so this cannot wait.
             self._hass.async_create_task(
@@ -130,11 +133,13 @@ class LateReportMixin:
         """Have Home Assistant show what is on display while the cloud still names another one."""
         key = object_key(entry.main_url)
         if not self._is_late(self._reported_key()):
+            self._coordinator.show_told(None)
             return
         try:
             picture = await fetch_bytes(self._hass, entry.main_url)
         except ApiUnavailableError as err:
             _LOGGER.debug("No preview for %s: %s", log_id(self.frame.device_id), err)
+            self._coordinator.show_told(None)
             return
         self._coordinator.show_told(HeldPicture(picture, key))
 
