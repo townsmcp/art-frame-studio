@@ -31,8 +31,18 @@ updates:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
     # pytest-homeassistant pins pytest-xdist exactly; a newer xdist cannot be installed next to it.
+    # Home Assistant pins its Bluetooth packages in package_constraints.txt: the tests run with those versions,
+    # so they change only together with pytest-homeassistant.
     ignore:
       - dependency-name: pytest-xdist
+      - dependency-name: aiohasupervisor
+      - dependency-name: aiousbwatcher
+      - dependency-name: bleak
+      - dependency-name: bleak-retry-connector
+      - dependency-name: "bluetooth-*"
+      - dependency-name: dbus-fast
+      - dependency-name: habluetooth
+      - dependency-name: serialx
 
   # Keeps the SHA-pinned actions in .github/workflows current.
   - package-ecosystem: github-actions
