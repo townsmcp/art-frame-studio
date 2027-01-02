@@ -76,6 +76,15 @@ Administrators get a "…" menu on every picture (on a touch screen a tap on the
 
 Keeping is for administrators and needs the app account.
 
+### Show a picture the frame already has
+
+"Show now" in the same menu brings a picture back that is still on a first generation frame, kept or not. Home Assistant tells the frame over Bluetooth, nothing is sent again. On the frame it was tested with (13.3 inch, firmware 1.5) that took between 7 and 20 seconds.
+
+- The entry is there for every picture the frame surely has while Bluetooth is set up for it. It needs the app account. Everybody who may send can use it.
+- Out of Bluetooth reach, or when the frame does not answer, nothing changes and the message offers to send the picture again.
+- A picture is left out once the frame has been turned since it arrived, because it would hang on its side.
+- The SwitchBot cloud can name the picture before for hours. Home Assistant shows what the frame itself said, and both pictures stay on the frame until the cloud has caught up.
+
 ## History
 
 The last jobs of this frame; the activity page has all of them.

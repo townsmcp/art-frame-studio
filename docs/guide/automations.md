@@ -4,7 +4,7 @@ Actions, entities, events and examples for your automations.
 
 ## Actions
 
-Fourteen actions, all under `artframe_studio.`: `show_image`, `show_random`, `show_temporarily`, `restore`, `next`, `previous`, `import_media`, `start_rotation`, `stop_rotation`, `delete_from_frame`, `keep_on_frame`, `sleep`, `wake` and `tidy_library`. Every field is in the [actions reference](#actions-reference).
+Fifteen actions, all under `artframe_studio.`: `show_image`, `show_random`, `show_temporarily`, `restore`, `next`, `previous`, `import_media`, `start_rotation`, `stop_rotation`, `delete_from_frame`, `keep_on_frame`, `show_stored`, `sleep`, `wake` and `tidy_library`. Every field is in the [actions reference](#actions-reference).
 
 ## Show an image
 
@@ -154,6 +154,8 @@ Every action takes a target: pick frames or devices as the action's target, or g
 | `keep_on_frame` | `place_id` | no | As above. |
 | | `image_id` | yes | The library picture to keep. It must be on the frame. Needs the app account. |
 | | `keep` | no | `true` keeps it, `false` allows its deletion again, `true` by default. |
+| `show_stored` | `place_id` | no | As above. |
+| | `image_id` | yes | The library picture to show. A first generation frame in Bluetooth reach must still have it. Nothing is sent again. |
 | `sleep` | `place_id` | no | Without any target the whole home sleeps. |
 | | `until` | no | When the frames wake, at most a year ahead. Empty: until woken. |
 | `wake` | `place_id` | no | Ends every sleep hold that reaches these frames. Weekly sleep times and the pause while nobody is home stay. |

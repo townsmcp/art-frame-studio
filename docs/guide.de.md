@@ -26,7 +26,7 @@ Art Frame Studio ist eine Integration für Home Assistant. Sie steuert den Switc
 - **Eine Wand statt einer Liste.** Zieh deine Rahmen auf ein Foto deiner eigenen Wand und sieh, was jeder gerade zeigt.
 - **Ein Bildstudio.** Schneide jedes Bild für Hochformat und Querformat zu, begradige es und passe Licht und Farbe an. Das Original bleibt unverändert.
 - **Diashows im passenden Takt.** Jede Stunde, jedes zweite Wochenende oder passend zur Jahreszeit. Nachts ist Ruhe, auf Wunsch auch, solange niemand zu Hause ist.
-- **Gemacht für Automationen.** Entitäten für jeden Rahmen, vierzehn Aktionen, fünf Ereignisse und ein Auslöser, bevor ein Akku leer wird.
+- **Gemacht für Automationen.** Entitäten für jeden Rahmen, fünfzehn Aktionen, fünf Ereignisse und ein Auslöser, bevor ein Akku leer wird.
 
 <table align="center"><tr>
 <td align="center" valign="top"><img width="440" alt="Die Bibliothek: links Alben und Quellen, rechts das Raster der Bilder mit Suche und Filtern" src="images/de/library.png"><br><sub>Bibliothek</sub></td>
@@ -107,6 +107,8 @@ Meist erscheint das Bild in unter einer Minute. Schläft der Rahmen, dauert es l
 Soll ein Bild auf dem Rahmen bleiben? Wähle in seinem Menü **Auf diesem Rahmen behalten** oder setz beim Senden das gleichnamige Häkchen. Bei nur einem Rahmen sendet die Bibliothek sofort, dann findest du das Häkchen auf der Seite des Rahmens unter **Bild wählen**. Ein behaltenes Bild trägt immer eine Stecknadel und macht keinem neuen Bild Platz. Mit **Löschen erlauben** endet das.
 
 Ein Rahmen kann sieben Bilder behalten. Löschst du ein behaltenes Bild von Hand, fragt das Panel vorher eigens nach. Dafür brauchst du das App-Konto und Administratorrechte.
+
+**Jetzt zeigen** im selben Menü holt ein Bild zurück, das ein Rahmen der 1. Generation noch hat. Home Assistant sagt es ihm über Bluetooth, gesendet wird nichts. Auf dem getesteten Rahmen dauerte das zwischen 7 und 20 Sekunden. Erreicht Bluetooth den Rahmen nicht, ändert sich nichts und du kannst das Bild erneut senden.
 
 [Mehr zu Wand und Rahmen](https://alles-automatisch.de/lernen/art-frame-studio-wand-rahmen) · [Mehr zum Senden](https://alles-automatisch.de/lernen/art-frame-studio-bilder-senden)
 
@@ -196,6 +198,7 @@ actions:
 | `sleep`, `wake` | Rahmen schlafen legen oder wecken |
 | `delete_from_frame` | ein Bild vom Rahmen löschen |
 | `keep_on_frame` | ein Bild auf dem Rahmen behalten oder sein Löschen wieder erlauben |
+| `show_stored` | ein Bild zeigen, das ein Rahmen der 1. Generation noch hat |
 | `import_media`, `tidy_library` | Bilder in die Bibliothek holen, Bibliothek aufräumen |
 
 Alle [Felder](guide/automations.md#actions-reference) und [Ereignisse](guide/automations.md#events-and-triggers) stehen in der englischen Referenz, fertige Beispiele auf [alles-automatisch.de](https://alles-automatisch.de/lernen/art-frame-studio-automationen).
