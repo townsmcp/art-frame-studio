@@ -78,6 +78,7 @@ class MatrixCoordinator(DataUpdateCoordinator[FrameStatus]):
         self.album: list[AlbumEntry] | None = []
         self.refreshes = 0
         self.frame: FrameInfo | None = None
+        self.told, self.display = None, self
 
     async def async_request_refresh(self) -> None:
         self.refreshes += 1

@@ -3,7 +3,7 @@
  * when asked: its picture goes "pending" and stays listed; a Generation 2 frame lets go at once. The picture on
  * display is never deleted. In the `unknown` fixture a Generation 1 frame holds stored pictures that are in no album.
  */
-import type { CommandMap, FrameAlbum, FrameEntry, ImageEntry } from "../api/contract";
+import type { CommandMap, FrameAlbum, FrameEntry, ImageEntry, LiveEvent, SendRequest } from "../api/contract";
 import { makeArt } from "./art";
 import { delay } from "./mock-tidy";
 import { ApiError } from "./transport";
@@ -12,12 +12,21 @@ type Album = CommandMap["artframe_studio/frame/album"]["res"];
 type Entry = FrameAlbum["entries"][number];
 type Deleted = CommandMap["artframe_studio/frame/delete"];
 type Kept = CommandMap["artframe_studio/frame/keep"];
+type Shown = CommandMap["artframe_studio/frame/show"];
+type SendReply = CommandMap["artframe_studio/send"]["res"];
 
 /** Like the backend: a picture on display, one on its way and one that makes room are never kept. */
 const MOST_KEPT = 7;
 
-export function mockFrameAlbums(deps: { frames: () => FrameEntry[]; images: () => ImageEntry[]; fixture: string | undefined; scale: number; changed: (frame: FrameEntry) => void }) {
-  const { frames, images, fixture, scale, changed } = deps;
+export function mockFrameAlbums(deps: {
+  frames: () => FrameEntry[];
+  images: () => ImageEntry[];
+  fixture: string | undefined;
+  scale: number;
+  emit: (e: LiveEvent) => void;
+  send: (r: SendRequest) => SendReply | Promise<SendReply>;
+}) {
+  const { frames, images, fixture, scale, emit } = deps;
   const gone = new Set<string>();
   // the fifth picture of a Generation 1 frame waits for the frame to wake
   const pending = new Set<string>(
@@ -52,6 +61,8 @@ export function mockFrameAlbums(deps: { frames: () => FrameEntry[]; images: () =
         in_trash: i === 2 || (gen1 && i === 6) || !!list[i]?.trashed_at,
         pending: pending.has(key(device, 1000 + i)),
         kept: kept.has(key(device, 1000 + i)),
+        showing: on,
+        showable: gen1,
         deletable: on ? "on_display" : "yes",
       };
     }).filter((e) => !gone.has(key(device, e.album_id)));
@@ -67,7 +78,7 @@ export function mockFrameAlbums(deps: { frames: () => FrameEntry[]; images: () =
     const frame = frames().find((f) => f.info.device_id === device);
     if (!frame) return;
     note(frame);
-    changed(frame);
+    emit({ type: "frame", entry: structuredClone(frame) });
   };
 
   return {
@@ -89,6 +100,10 @@ export function mockFrameAlbums(deps: { frames: () => FrameEntry[]; images: () =
       (slept ? pending : gone).add(key(req.device_id, target.album_id));
       if (target.kept) noted(req.device_id);
       return { deleted_index: target.image_index, remaining: entries.length - (slept ? 0 : 1), state: slept ? "pending" : "done" };
+    },
+    "artframe_studio/frame/show": async ({ device_id, image_id }: Shown["req"]): Promise<Shown["res"]> => {
+      const { deliveries } = await deps.send({ image_ids: [image_id], targets: [device_id], fit: "cover" });
+      return { delivery: { ...deliveries[0]!, source: "stored" } };
     },
     "artframe_studio/frame/keep": (req: Kept["req"]): Kept["res"] => {
       const entries = entriesOf(req.device_id);

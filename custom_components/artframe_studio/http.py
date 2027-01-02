@@ -248,13 +248,13 @@ class FrameCurrentView(HomeAssistantView):
         rt = _runtime(request)
         frame = _frame(rt, device_id)
         coordinator = rt.coordinators.get(device_id)
-        if coordinator is None or not coordinator.cached:
+        if coordinator is None or not (display := coordinator.display).cached:
             raise web.HTTPNotFound(text="No picture cached")
-        etag = _current_etag(coordinator.cached_key, frame.mounting, coordinator.cached)
+        etag = _current_etag(display.cached_key, frame.mounting, display.cached)
         headers = {"Cache-Control": CURRENT_CACHE_CONTROL, "ETag": etag}
         if etag in _etags(request.headers.get("If-None-Match")):
             return web.Response(status=304, headers=headers)
-        body = await cached_upright(request.app[KEY_HASS], coordinator, frame.mounting)
+        body = await cached_upright(request.app[KEY_HASS], display, frame.mounting)
         if body is None:
             raise web.HTTPNotFound(text="No picture cached")
         return web.Response(body=body, content_type=sniff_mime(body), headers=headers)

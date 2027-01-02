@@ -32,6 +32,7 @@ ROLES: dict[str, str] = {
         ("frame/album", "user"),
         ("frame/delete", "admin"),
         ("frame/keep", "admin"),
+        ("frame/show", "user"),
         ("frame_sync/retry", "admin"),
         ("place/create", "admin"),
         ("place/update", "admin"),

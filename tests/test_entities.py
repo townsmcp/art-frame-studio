@@ -79,7 +79,7 @@ class FakeCoordinator(DataUpdateCoordinator[FrameStatus]):
         self.data = status
         self.cached: bytes | None = b"\xff\xd8jpeg"
         self.album: list[AlbumEntry] | None = []
-        self.refreshes = 0
+        self.refreshes, self.told, self.display = 0, None, self
 
     async def async_request_refresh(self) -> None:
         self.refreshes += 1

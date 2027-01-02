@@ -171,8 +171,13 @@ class SyncMap(StoredMixin):
         image_index: int | None = None,
         *,
         on_frame: bool = False,
+        mounting: int | None = None,
     ) -> None:
-        """Remember the entry and save at once, so a restart only fetches what is missing."""
+        """Remember the entry and save at once, so a restart only fetches what is missing.
+
+        The mounting stays the first one: the frame keeps the picture turned for that.
+        """
+        before = self.entries.get(album_id) or {}
         self.entries[album_id] = {
             "image_id": image_id,
             "object_key": key,
@@ -180,9 +185,21 @@ class SyncMap(StoredMixin):
             "missing_at": None,
             "image_index": image_index,
             "on_frame": on_frame,
+            "mounting": before.get("mounting", mounting),
         }
         self.follow_kept()
         await self.save()
+
+    async def record_entry(self, entry: AlbumEntry, image_id: str, key: str, mounting: int) -> None:
+        """Remember an album entry as it was listed."""
+        await self.record(
+            entry.album_id,
+            image_id,
+            key,
+            entry.image_index,
+            on_frame=entry.on_frame,
+            mounting=mounting,
+        )
 
     async def mark_missing(self, album: list[AlbumEntry]) -> list[str]:
         """Note entries that left the album or came back, and the index each one has.

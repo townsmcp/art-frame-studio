@@ -256,7 +256,7 @@ export interface PhaseContext {
 }
 
 /** Reasons the server gives for a failure it found itself, before or without asking the cloud. */
-const LOCAL_FAILURES: ReadonlySet<string> = new Set(["variant_too_large", "disk_full", "only_kept", "unreachable"]);
+const LOCAL_FAILURES: ReadonlySet<string> = new Set(["variant_too_large", "disk_full", "only_kept", "unreachable", "not_on_frame", "no_bluetooth"]);
 
 /**
  * The backend's machine reasons (delivery.py `_process_once`): an exact code, or a prefix before
@@ -304,7 +304,7 @@ export function phaseText(d: DeliveryEntry, c: PhaseContext): string {
       }
       if (elapsed > (known ?? DEFAULT_STATS).p90_s) return t("phase.confirmingSlow.text");
       // The expected range is shown under the ticket's timer; the sentence does not repeat it.
-      return t("phase.confirming.text");
+      return t(d.source === "stored" ? "phase.confirmingStored.text" : "phase.confirming.text");
     }
     case "shown":
     case "failed":

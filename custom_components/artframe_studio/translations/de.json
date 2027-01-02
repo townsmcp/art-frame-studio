@@ -565,6 +565,12 @@
     "cannot_receive": {
       "message": "{frame} kann keine Bilder empfangen."
     },
+    "stored_needs_bluetooth": {
+      "message": "{frame} kann ein gespeichertes Bild nur über Bluetooth zeigen. Für ihn ist Bluetooth nicht verfügbar."
+    },
+    "stored_out_of_reach": {
+      "message": "Bluetooth erreicht {frame} gerade nicht. Sende das Bild stattdessen oder versuche es gleich noch einmal."
+    },
     "image_in_trash": {
       "message": "Das Bild liegt im Papierkorb."
     },
@@ -994,6 +1000,20 @@
         "duration": {
           "name": "Dauer",
           "description": "Wie lange das Bild bleibt, zwischen 10 Sekunden und 24 Stunden."
+        }
+      }
+    },
+    "show_stored": {
+      "name": "Bild auf dem Rahmen zeigen",
+      "description": "Ein Bild zeigen, das ein Rahmen der 1. Generation schon gespeichert hat, über Bluetooth und ohne es noch einmal zu senden.",
+      "fields": {
+        "place_id": {
+          "name": "Ort",
+          "description": "Spricht zusätzlich alle Rahmen dieses Ortes an."
+        },
+        "image_id": {
+          "name": "Bild der Bibliothek",
+          "description": "ID des Bildes in der Bibliothek. Es muss auf dem Rahmen sein."
         }
       }
     },

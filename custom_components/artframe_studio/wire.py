@@ -189,9 +189,8 @@ def current_image(runtime: ArtFrameRuntime, device_id: str) -> LibraryImage | No
     history = queue.history() if queue is not None else []
     shown = next((d for d in reversed(history) if d.phase == "shown"), None)
     sync = runtime.syncs.get(device_id)
-    copy = _image(
-        runtime, sync.image_for_key(coordinator.cached_key) if sync and coordinator else None
-    )
+    key = coordinator.display.cached_key if coordinator else None
+    copy = _image(runtime, sync.image_for_key(key) if sync else None)
     return copy or _image(runtime, shown.image_id if shown else None)
 
 
@@ -204,10 +203,10 @@ def frame_entry(runtime: ArtFrameRuntime, device_id: str, sign: Signer) -> dict[
     history = queue.history() if queue is not None else []
     current = current_image(runtime, device_id)
     current_url = None
-    if coordinator is not None and coordinator.cached:
+    if coordinator is not None and (display := coordinator.display).cached:
         # The cache key and the mounting in the query make the browser fetch a changed or
         # turned image.
-        version = f"{public_key(coordinator.cached_key) or ''}-{frame.mounting}"
+        version = f"{public_key(display.cached_key) or ''}-{frame.mounting}"
         current_url = sign(f"{BASE}/frame/{device_id}/current?v={version}")
     next_change = None
     planned = runtime.scheduler.next_run_for_frame(device_id)

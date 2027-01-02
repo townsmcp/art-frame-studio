@@ -77,6 +77,17 @@ show_temporarily:
       selector:
         duration:
 
+show_stored:
+  target: *frame_target
+  fields:
+    place_id:
+      selector:
+        text:
+    image_id:
+      required: true
+      selector:
+        text:
+
 restore:
   target: *frame_target
   fields:

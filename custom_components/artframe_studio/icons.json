@@ -101,6 +101,9 @@
     "show_temporarily": {
       "service": "mdi:timer-outline"
     },
+    "show_stored": {
+      "service": "mdi:image-search-outline"
+    },
     "restore": {
       "service": "mdi:backup-restore"
     },

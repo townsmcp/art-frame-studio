@@ -63,6 +63,8 @@ class StoredMixin(KeptMixin):
         # The last selected index the frame really held: what its panel shows while a newer
         # choice is still waiting in the cloud.
         self.shown: int | None = None
+        # What the frame said over Bluetooth that it shows, until the cloud names it too.
+        self.told: int | None = None
         # The storage as last read, and when this run read it.
         self.storage: FrameStorage | None = None
         self.storage_at: datetime | None = None
@@ -88,7 +90,7 @@ class StoredMixin(KeptMixin):
         }
         self.pending = {int(i) for i in data.get("pending", [])}
         self._load_kept(data)
-        self.shown = data.get("shown")
+        self.shown, self.told = data.get("shown"), data.get("told")
         if storage := data.get("storage"):
             stored = storage["stored"]
             held = None if stored is None else frozenset(map(int, stored))
@@ -117,6 +119,7 @@ class StoredMixin(KeptMixin):
             "pending": sorted(self.pending),
             **self._kept_data(),
             "shown": self.shown,
+            "told": self.told,
             "storage": self.storage
             and {
                 "selected": self.storage.selected,
@@ -156,6 +159,12 @@ class StoredMixin(KeptMixin):
                 record.update(image_index=entry.image_index, on_frame=entry.on_frame)
             elif gap or record.get("image_index") in taken:
                 record["image_index"] = None
+
+    async def note_told(self, index: int | None) -> None:
+        """Note what the frame itself says it shows, None once the cloud's word counts again."""
+        if index != self.told:
+            self.told = index
+            await self.save()
 
     def limited(self, storage: FrameStorage) -> FrameStorage:
         """Return the reading with the number of pictures this frame really takes.
@@ -285,10 +294,11 @@ class StoredMixin(KeptMixin):
         """Return the indexes that count as on display: nothing of them is ever deleted.
 
         The selected picture, and while the frame does not hold that one yet the last selected one
-        it did hold. Without knowing that one it is the newest picture the frame holds.
+        it did hold. Without knowing that one it is the newest picture the frame holds. What the
+        frame said over Bluetooth counts besides that: the cloud can learn of it an hour later.
         """
         stored = storage.stored
-        shown = {storage.selected} - {0}
+        shown = {storage.selected, self.told or 0} - {0}
         if storage.selected and (stored is None or storage.selected in stored):
             return shown
         if stored is not None and self.shown in stored:
@@ -311,6 +321,7 @@ class StoredMixin(KeptMixin):
                 "pending": e.album_id in self.pending,
                 "kept": e.album_id in self.kept,
                 "deletable": "on_display" if e.image_index in shown else "yes",
+                "showing": e.image_index == self.told if self.told else e.image_index in shown,
             }
             for e in album
         ]

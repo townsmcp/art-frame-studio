@@ -565,6 +565,12 @@
     "cannot_receive": {
       "message": "{frame} cannot receive images."
     },
+    "stored_needs_bluetooth": {
+      "message": "{frame} can only show a stored image over Bluetooth, and that is not available for it."
+    },
+    "stored_out_of_reach": {
+      "message": "Bluetooth does not reach {frame} right now. Send the image instead, or try again in a moment."
+    },
     "image_in_trash": {
       "message": "The image is in the trash."
     },
@@ -994,6 +1000,20 @@
         "duration": {
           "name": "Duration",
           "description": "How long the image stays, between 10 seconds and 24 hours."
+        }
+      }
+    },
+    "show_stored": {
+      "name": "Show a picture on the frame",
+      "description": "Show an image a first generation frame already holds, over Bluetooth and without sending it again.",
+      "fields": {
+        "place_id": {
+          "name": "Place",
+          "description": "Also address every frame of this place."
+        },
+        "image_id": {
+          "name": "Library image",
+          "description": "ID of the library image. It has to be on the frame."
         }
       }
     },

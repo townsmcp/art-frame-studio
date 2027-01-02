@@ -24,6 +24,14 @@ class FakeQueue:
         # The mountings the frame was turned from, and the shape a resend is queued for.
         self.turned_from: list[int] = []
         self.resend: Literal["portrait", "landscape"] | None = None
+        # Album entries the frame can show at once.
+        self.shows: set[int] = set()
+
+    def showable(self, album: list[Any]) -> set[int]:
+        return self.shows & {e.album_id for e in album}
+
+    async def show_stored(self, image_id: str, *, priority: int) -> Delivery:
+        return await self.submit(image_id, priority=priority, source="stored")
 
     async def submit(
         self,

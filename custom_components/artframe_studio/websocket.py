@@ -73,6 +73,7 @@ from .websocket_sleep import (
     ws_sleep_plan_upsert,
     ws_sleep_wake,
 )
+from .websocket_stored import ws_frame_show
 from .websocket_subscribe import ws_subscribe
 from .websocket_tidy import ws_library_tidy
 
@@ -105,6 +106,7 @@ COMMANDS: tuple[_Handler, ...] = (
     ws_frame_album,
     ws_frame_delete,
     ws_frame_keep,
+    ws_frame_show,
     ws_frame_sync_retry,
     ws_place_create,
     ws_place_update,

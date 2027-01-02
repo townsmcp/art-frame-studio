@@ -49,6 +49,16 @@ ALBUM_REFRESH_SECONDS = 15 * 60
 ALBUM_REFRESH_BUSY_SECONDS = 60 * 60
 
 
+class HeldPicture:
+    """A picture and its key in the cloud, the way ``imaging.cached_upright`` turns it."""
+
+    def __init__(self, cached: bytes, cached_key: str) -> None:
+        """Hold the picture as the cloud stores it."""
+        self.cached: bytes | None = cached
+        self.cached_key: str | None = cached_key
+        self.since = dt_util.utcnow()
+
+
 async def fetch_bytes(hass: HomeAssistant, url: str) -> bytes:
     """Download a presigned image URL (no auth headers), capped at the upload limit."""
     if not vendor_url(url):
@@ -114,6 +124,8 @@ class FrameCoordinator(DataUpdateCoordinator[FrameStatus]):
         self._poll_kind: Literal["status", "confirm"] = "status"
         # The picture a delivery sent and waits for, None while nobody waits.
         self._expected: bytes | None = None
+        # What the frame shows by its own account while the cloud still names another picture.
+        self.told: HeldPicture | None = None
         # A changed key whose start waits for the same_image check, with its first poll.
         self._held: tuple[str, datetime] | None = None
         # Reads the level the frame sends out over Bluetooth (sync_start), None while not heard.
@@ -259,6 +271,17 @@ class FrameCoordinator(DataUpdateCoordinator[FrameStatus]):
         self.album = entries
         self._album_at = time.monotonic()
         self.async_update_listeners()
+
+    @property
+    def display(self) -> FrameCoordinator | HeldPicture:
+        """Return the picture on display with its key: the frame knows better than the cloud."""
+        return self.told or self
+
+    def show_told(self, picture: HeldPicture | None) -> None:
+        """Set what the frame said it shows; None once the cloud's word counts again."""
+        if picture is not self.told:
+            self.told = picture
+            self.async_update_listeners()
 
     def note_on_frame(self, album_id: int) -> None:
         """Mark an entry the frame was just seen to hold, so nobody has to list the album again.

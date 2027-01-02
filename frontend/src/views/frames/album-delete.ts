@@ -4,14 +4,14 @@ import { deleteEach, toastRun } from "../../data/frame-delete";
 import type { Store } from "../../data/store";
 import { renderDoomed } from "./frame-doomed";
 import { formatNumber, t } from "../../i18n";
-import { showing } from "./logic";
+import { held } from "./logic";
 import "../../components/af-confirm";
 import "../../components/af-progress-line";
 
 type Entry = FrameAlbum["entries"][number];
 
 /** The picture the menu or the button may take off the frame: not the one on display, not one that already waits for the frame. */
-export const goes = (e: Entry): boolean => !showing(e) && !e.pending;
+export const goes = (e: Entry): boolean => !held(e) && !e.pending;
 
 /**
  * The question and the run of "Vom Rahmen löschen" in the album: one picture from its menu, or every picture whose

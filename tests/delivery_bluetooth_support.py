@@ -40,6 +40,7 @@ class Link:
         over: int | None = None,
         spare: Any = None,
         on_memory: Any = None,
+        only_show: bool = False,
     ) -> Any:
         if self.error is not None:
             raise self.error
@@ -51,6 +52,7 @@ class Link:
             over=over,
             spare=spare,
             on_memory=on_memory,
+            only_show=only_show,
         ).run()
 
 

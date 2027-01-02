@@ -236,11 +236,14 @@ export function historyFor(deliveries: readonly DeliveryEntry[], deviceId: strin
   return deliveries.filter((d) => d.device_id === deviceId && FINAL_PHASES.has(d.phase)).slice(0, limit);
 }
 
-/** The picture on display. `on_frame` only says that the frame has fetched it: it decides on an older backend alone. */
-export const showing = (e: Pick<FrameAlbum["entries"][number], "on_frame" | "deletable">): boolean => (e.deletable ? e.deletable === "on_display" : e.on_frame);
+/** The picture that is never deleted now. `on_frame` only says that the frame has fetched it: it decides on an older backend alone. */
+export const held = (e: Pick<FrameAlbum["entries"][number], "on_frame" | "deletable">): boolean => (e.deletable ? e.deletable === "on_display" : e.on_frame);
+
+/** The picture on display. The cloud can name an older one for a while: both stay then, one is showing. */
+export const showing = (e: Pick<FrameAlbum["entries"][number], "on_frame" | "deletable" | "showing">): boolean => e.showing ?? held(e);
 
 /** Position of the shown picture in the frame's own album: "Bild 2 von 7", or null when unknown. */
-export function albumPosition(entries: readonly Pick<FrameAlbum["entries"][number], "image_index" | "on_frame" | "deletable">[]): { n: number; of: number } | null {
+export function albumPosition(entries: readonly Pick<FrameAlbum["entries"][number], "image_index" | "on_frame" | "deletable" | "showing">[]): { n: number; of: number } | null {
   const sorted = [...entries].sort((a, b) => a.image_index - b.image_index);
   const i = sorted.findIndex(showing);
   return i < 0 ? null : { n: i + 1, of: sorted.length };

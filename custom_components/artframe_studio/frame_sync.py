@@ -377,9 +377,7 @@ class FrameSync(StatusMixin, CopiesMixin):
             raise FrameSyncError(f"could not download album image {entry.album_id}") from err
 
     async def _record(self, entry: AlbumEntry, image_id: str, key: str) -> None:
-        await self._map.record(
-            entry.album_id, image_id, key, entry.image_index, on_frame=entry.on_frame
-        )
+        await self._map.record_entry(entry, image_id, key, self._coordinator.frame.mounting)
         async_notify_library(self._hass, "upsert", [image_id])
 
     # ------------------------------------------------------------------ failure

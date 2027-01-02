@@ -189,6 +189,8 @@ async def ws_frame_album(hass: HomeAssistant, connection: Connection, msg: dict[
         if sync is not None
         else [{"pending": False, "kept": False, "deletable": "yes"}] * len(entries)
     )
+    queue = rt.queues.get(device_id)
+    showable = queue.showable(entries) if queue is not None else set()
 
     def copy_of(entry: AlbumEntry) -> dict[str, Any]:
         copy = sync.library_copy(entry.album_id) if sync is not None else None
@@ -201,6 +203,7 @@ async def ws_frame_album(hass: HomeAssistant, connection: Connection, msg: dict[
             **{field: getattr(entry, field) for field in ALBUM_WIRE_FIELDS},
             **copy_of(entry),
             **mark,
+            "showable": entry.album_id in showable,
             "proxied_thumb_url": sign(
                 f"{wire.BASE}/frame/{device_id}/album/{entry.image_index}/thumb"
             ),

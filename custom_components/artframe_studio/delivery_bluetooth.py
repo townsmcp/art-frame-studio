@@ -127,12 +127,18 @@ class BluetoothMixin(LateReportMixin):
         if outcome is not Outcome.SHOWN:
             return False
         self._coordinator.note_on_frame(entry.album_id)
-        delivery = self._deliveries[delivery.id]
+        await self._shown_now(self._deliveries[delivery.id], entry, t0)
+        return True
+
+    async def _shown_now(self, delivery: Delivery, entry: AlbumEntry, t0: datetime) -> None:
+        """End a delivery the frame was just seen to show; the cloud may learn of it much later."""
         await self._see_report(delivery)
         await self._note(delivery, **self._late_after(object_key(entry.main_url)))
         delivery = await self._set(delivery, timings=self._timing(delivery, "confirm", t0))
         await self._finish(delivery, DeliveryPhase.SHOWN)
-        return True
+        # Only now: a report seen before would count for the picture shown before this one.
+        await self.sync.map.note_told(entry.image_index)
+        await self._show_told(entry)
 
     async def _again_over_bluetooth(self, delivery: Delivery, variant: bytes) -> bool:
         """Try a frame that Bluetooth missed once more; True when this ended the delivery."""
@@ -166,7 +172,10 @@ class BluetoothMixin(LateReportMixin):
                 return
 
     async def _fetch_entry(
-        self, link: FrameBluetooth, delivery: Delivery, entry: AlbumEntry
+        self,
+        link: FrameBluetooth,
+        delivery: Delivery,
+        entry: AlbumEntry,
     ) -> Outcome:
         index = entry.image_index
 

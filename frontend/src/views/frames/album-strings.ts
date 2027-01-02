@@ -15,6 +15,8 @@ const STRINGS: Record<string, [de: string, en: string]> = {
   "frames.album.deleteTrashed": ["Auch vom Rahmen löschen", "Delete from the frame too"],
   "frames.album.deleting": ["Löscht {done} von {n}", "Deleting {done} of {n}"],
   "frames.album.deletingOne": ["Prüft die Kopie und löscht", "Checking the copy and deleting"],
+  "frames.album.show": ["Jetzt zeigen", "Show now"],
+  "frames.album.showFailed": ["Nicht gezeigt: {reason}", "Not shown: {reason}"],
   "frames.album.keep": ["Auf diesem Rahmen behalten", "Keep on this frame"],
   "frames.album.allow": ["Löschen erlauben", "Allow deletion"],
   "frames.album.kept": ["bleibt auf dem Rahmen", "kept on the frame"],

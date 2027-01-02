@@ -23,9 +23,10 @@ from .const import (
     WAKE_WAIT_CAP_SECONDS,
 )
 from .delivery_arrival import CLOUD_ONLY, ArrivalMixin
-from .delivery_bluetooth import AGAIN_AFTER, BluetoothMixin
+from .delivery_bluetooth import AGAIN_AFTER
 from .delivery_judging import JudgeMixin
 from .delivery_resend import ResendMixin
+from .delivery_stored import StoredMixin
 from .imaging import InvalidImageError
 from .library_errors import LibraryError
 from .models import Delivery, DeliveryPhase, FrameInfo
@@ -77,7 +78,7 @@ def wake_wait_end(started: datetime, rhythm: tuple[datetime, int] | None) -> dat
     return min(cap, first + timedelta(seconds=every))
 
 
-class ConfirmMixin(ArrivalMixin, BluetoothMixin, ResendMixin, JudgeMixin):
+class ConfirmMixin(ArrivalMixin, StoredMixin, ResendMixin, JudgeMixin):
     """Polls for the uploaded picture and ends the delivery as shown, replaced or unconfirmed."""
 
     _hass: HomeAssistant

@@ -228,6 +228,7 @@ class Outcome(StrEnum):
     CHANGED = "changed"  # somebody chose another picture since the first request
     FULL = "full"
     FAILED = "failed"  # asked, but the picture was not seen on display
+    NOT_HELD = "not_held"  # only to be shown, but the frame does not hold it for certain
 
 
 class PictureFetch:
@@ -243,6 +244,7 @@ class PictureFetch:
         over: int | None = None,
         spare: Callable[[FrameMemory], Awaitable[int | None]] | None = None,
         on_memory: Callable[[FrameMemory], Awaitable[None]] | None = None,
+        only_show: bool = False,
     ) -> None:
         """Prepare the fetch of album picture ``index``.
 
@@ -251,7 +253,7 @@ class PictureFetch:
         request with the picture on display, so a restart knows that the number is this picture's
         from then on, and hands that display back as ``over``: another one is a newer choice.
         ``spare`` names a picture that a full frame may lose, None for none. ``on_memory`` hears
-        every list the frame gives.
+        every list the frame gives. ``only_show`` fetches nothing and removes nothing.
         """
         self._connect = connect
         self._index = index
@@ -260,6 +262,7 @@ class PictureFetch:
         self._over = over
         self._spare = spare
         self._on_memory = on_memory
+        self._only_show = only_show
         self._woken_at: float | None = None
         self._deleted: int | None = None
         self._deleted_at = 0.0
@@ -312,8 +315,8 @@ class PictureFetch:
         memory = await link.memory()
         if self._on_memory is not None:
             await self._on_memory(memory)
-        if self._over is not None and memory.shown not in (self._over, self._index):
-            return Outcome.CHANGED
+        if (end := self._pointless(memory)) is not None:
+            return end
         if self._index in memory.stored:
             if not self._known and not self._requests:
                 return Outcome.TAKEN
@@ -339,6 +342,14 @@ class PictureFetch:
         self._requests += 1
         self._quiet_since = time.monotonic()
         await link.request(self._index)
+        return None
+
+    def _pointless(self, memory: FrameMemory) -> Outcome | None:
+        """Return why there is nothing to do any more, None to go on."""
+        if self._over is not None and memory.shown not in (self._over, self._index):
+            return Outcome.CHANGED
+        if self._only_show and self._index not in memory.stored - memory.twice:
+            return Outcome.NOT_HELD
         return None
 
     async def _make_room(self, link: FrameLink, memory: FrameMemory) -> Outcome | None:

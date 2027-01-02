@@ -833,7 +833,7 @@ export class Store {
       this.set({ frameSync: { ...this.state.frameSync, ...res.frame_sync } });
       return res.frame_sync;
     },
-    ...frameActions(() => this.api),
+    ...frameActions(() => this.api, this.applyDelivery.bind(this)),
     updateImage: async (imageId: string, patch: Omit<CommandMap["artframe_studio/library/update"]["req"], "image_id">) => {
       const image = await this.api.call("artframe_studio/library/update", { image_id: imageId, ...patch });
       // the user's own rename shows in a kept search at once; live bursts wait for the debounce

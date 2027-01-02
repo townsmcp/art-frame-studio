@@ -47,11 +47,11 @@ class CurrentImage(ArtFrameEntity, ImageEntity):
         status = self.coordinator.data
         reported = status.reported if status else None
         key = reported.object_key if reported else None
+        since = (reported.shown_since or reported.observed_at) if reported else None
+        if (told := self.coordinator.told) is not None:
+            key, since = told.cached_key, told.since
         if key != self._key:
-            self._key = key
-            self._attr_image_last_updated = (
-                (reported.shown_since or reported.observed_at) if reported else None
-            )
+            self._key, self._attr_image_last_updated = key, since
             self.async_update_token()
 
     @property
@@ -66,7 +66,9 @@ class CurrentImage(ArtFrameEntity, ImageEntity):
 
     async def async_image(self) -> bytes | None:
         """Return the cached picture turned upright, never the expiring vendor URL."""
-        return await cached_upright(self.hass, self.coordinator, self.frame_rt.frame.mounting)
+        return await cached_upright(
+            self.hass, self.coordinator.display, self.frame_rt.frame.mounting
+        )
 
     @callback
     def _handle_update(self) -> None:

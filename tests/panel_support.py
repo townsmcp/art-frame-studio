@@ -81,6 +81,11 @@ class FakeCoordinator:
         self.polls: list[bool] = []
         self.listeners: list[Callable[[], None]] = []
         self.frame: FrameInfo | None = None
+        self.told = None
+
+    @property
+    def display(self) -> Any:
+        return self.told or self
 
     def set_album(self, entries: list[AlbumEntry]) -> None:
         self.album = entries

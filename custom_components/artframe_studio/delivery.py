@@ -344,7 +344,7 @@ class DeliveryQueue(CancelMixin, ExpiryMixin, RoomMixin, ConfirmMixin, RestoreMi
 
     async def _process_once(self, delivery: Delivery) -> None:
         try:
-            await self._deliver(delivery)
+            await self._deliver_any(delivery)
         except Cancelled:
             await self._finish(
                 self._deliveries[delivery.id],

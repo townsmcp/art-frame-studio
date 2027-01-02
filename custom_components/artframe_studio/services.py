@@ -37,6 +37,7 @@ from .service_schemas import (
 from .services_frames import each_frame, nobody_home_gate, submit_images
 from .services_keep import async_setup_keep_service
 from .services_rotation import async_start_rotations
+from .services_stored import async_setup_stored_service
 from .services_tidy import async_setup_tidy_service
 
 if TYPE_CHECKING:
@@ -344,6 +345,7 @@ SERVICE_ROLES: dict[str, str] = {
     "show_image": "user_admin_source",
     "show_random": "user",
     "show_temporarily": "user_admin_source",
+    "show_stored": "user",
     "restore": "user",
     "next": "user",
     "previous": "user",
@@ -392,4 +394,5 @@ def async_setup_services(hass: HomeAssistant) -> None:
             hass, DOMAIN, name, handler, schema=schema, supports_response=optional
         )
     async_setup_keep_service(hass, _addressed)
+    async_setup_stored_service(hass, _addressed)
     async_setup_tidy_service(hass)

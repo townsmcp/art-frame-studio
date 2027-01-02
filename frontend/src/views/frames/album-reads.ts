@@ -22,7 +22,7 @@ export class AlbumReads {
   /** After each render of the page. */
   check(entry: FrameEntry): void {
     const { state } = this.env.store();
-    const key = `${this.env.device()}|${entry.status?.reported?.object_key ?? ""}|${state.appAuthFailed}`;
+    const key = `${this.env.device()}|${entry.status?.reported?.object_key ?? ""}|${entry.current_image_id ?? ""}|${state.appAuthFailed}`;
     const ready = this.env.album().status === "ready";
     if (key !== this.key) {
       if (!key.startsWith(`${this.key.split("|")[0]}|`)) this.env.set({ status: "loading" });

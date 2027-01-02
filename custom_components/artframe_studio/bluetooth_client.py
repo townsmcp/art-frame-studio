@@ -72,6 +72,7 @@ class FrameBluetooth:
         over: int | None = None,
         spare: Callable[[FrameMemory], Awaitable[int | None]] | None = None,
         on_memory: Callable[[FrameMemory], Awaitable[None]] | None = None,
+        only_show: bool = False,
     ) -> Outcome:
         """Have the frame fetch an album picture over its Wi-Fi and show it (``PictureFetch``)."""
         assert self._app is not None
@@ -86,6 +87,7 @@ class FrameBluetooth:
                 over=over,
                 spare=spare,
                 on_memory=on_memory,
+                only_show=only_show,
             ).run()
         except BluetoothAuthError as err:
             # A reset frame gets a new key: read it again next time.

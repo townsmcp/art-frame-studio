@@ -138,6 +138,8 @@ export class AfFrameAlbum extends AfElement {
 
   private menuItems(e: FrameAlbum["entries"][number], href: string | null): MenuItem[] {
     const items: MenuItem[] = href ? [{ id: "open", label: t("frames.album.open"), icon: "library" }] : [];
+    if (this.canShow(e)) items.push({ id: "show", label: t("frames.album.show"), icon: "eye" });
+    if (!this.canDelete()) return items;
     const hint = e.pending ? t("frames.album.pending") : t("frames.album.onDisplay");
     const most = this.mostKept();
     // the frame's entry also counts the pictures on their way; an older backend leaves it out
@@ -184,8 +186,24 @@ export class AfFrameAlbum extends AfElement {
     }
   }
 
+  /** A first generation frame in Bluetooth reach shows what it holds at once; everybody who may send may ask for it. */
+  private canShow(e: FrameAlbum["entries"][number]): boolean {
+    return !!e.showable && !!e.image_id && !e.in_trash && !showing(e);
+  }
+
+  /** The ticket says how it goes on: only a refusal speaks here. */
+  private async show(e: FrameAlbum["entries"][number]): Promise<void> {
+    const store = this.store.value;
+    try {
+      await store.actions.showOnFrame(this.deviceId, e.image_id!);
+    } catch (err) {
+      store.toast(t("frames.album.showFailed", { reason: errorReason(err).replace(/\.$/, "") }), { tone: "red" });
+    }
+  }
+
   private chose(id: string, e: FrameAlbum["entries"][number], href: string | null): void {
     if (id === "open" && href) this.dispatchEvent(new NavigateEvent(href));
+    else if (id === "show") void this.show(e);
     else if (id === "keep" || id === "allow") void this.keep(e, id === "keep");
     else this.deletion.open([e]);
   }
@@ -249,7 +267,7 @@ export class AfFrameAlbum extends AfElement {
     const coming = this.mostKept() ? (this.store.value.frame(this.deviceId)?.kept?.coming?.length ?? 0) : 0;
     const keptCount = keeps || coming ? t("frames.album.keptCount", { n: formatNumber(keeps), max: formatNumber(this.mostKept()) }) : "";
     const kept = coming ? `${keptCount}, ${t("frames.album.comingCount", { n: coming })}` : keptCount;
-    const can = this.canDelete();
+    const may = this.canDelete();
     const touch = noHover();
     return html`${this.head(count, fill === "ok" ? null : fill, kept)}
       <div class="strip" role="list">
@@ -279,6 +297,7 @@ export class AfFrameAlbum extends AfElement {
             const cell = href
               ? html`<a class=${cls} href=${href} aria-label=${tip} @click=${(ev: MouseEvent) => navClick(ev, this, href)}>${thumb}</a>`
               : html`<div class=${cls} tabindex="0" aria-label=${tip}>${thumb}</div>`;
+            const can = may || this.canShow(e);
             if (can && touch) return this.touchItem(e, href, cls, label, said, thumb);
             const menu = can
               ? html`<af-menu class="more" .items=${this.menuItems(e, href)} label=${t("action.more")} @af-select=${(ev: CustomEvent<{ id: string }>) => this.chose(ev.detail.id, e, href)}>
