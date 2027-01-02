@@ -852,8 +852,7 @@ def test_translation_use_table_size() -> None:
     # store_too_new repair; 103: the websocket rotation, sleep plan and time errors, the four
     # source errors, rotation mode and source; 104 frame album; 113 import, tidy, wall order;
     # 128 time rules, nobody home; 131 setup retry; 126 one delete raise; 131 AI; 132 offline;
-    # 133 trashed picture in a send; 140 the sleep, rotation, room and album refusals; 145 keep
-    # 148 show now
+    # 133 trashed picture; 140 the sleep, rotation, room and album refusals; 145 keep; 148 stored
     assert len(USES) == 148
     assert {p.values[0] for p in USES} == {"exceptions", "issues"}
 

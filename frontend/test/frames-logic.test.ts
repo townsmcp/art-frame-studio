@@ -135,6 +135,9 @@ describe("frame detail history", () => {
     const fetched = entries.map((e) => ({ ...e, on_frame: true, deletable: e.image_index === 4 ? ("on_display" as const) : ("yes" as const) }));
     expect(albumPosition(fetched)).toEqual({ n: 3, of: 3 });
     expect(albumPosition(fetched.map((e) => ({ ...e, deletable: "yes" as const })))).toBeNull();
+    // the cloud can still name an older picture: both stay, the one the frame said it shows counts
+    const late = entries.map((e) => ({ ...e, on_frame: true, deletable: "on_display" as const, showing: e.image_index === 4 }));
+    expect(albumPosition(late)).toEqual({ n: 3, of: 3 });
   });
 });
 

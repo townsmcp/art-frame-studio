@@ -296,3 +296,13 @@ async def test_a_picture_that_comes_through_the_cloud_ends_what_the_frame_said(m
     assert env.queue.sync.map.told is None
     assert env.coordinator.display is env.coordinator
     assert link.frame.shown == await index_of(env, first_key)  # nobody asked it since
+
+
+async def test_a_wish_to_keep_it_is_met_by_the_copy_on_the_frame(make: Any) -> None:
+    """It can replace a send that was to be kept: no upload comes, so its place must not wait."""
+    env, _link, first, first_key, _ = await two(make)
+    sync_map = env.queue.sync.map
+    await sync_map.want(first.image_id)
+    await show(env, first.image_id)
+    entry = next(e for e in await album_of(env) if object_key(e.main_url) == first_key)
+    assert (sync_map.wanted, sync_map.kept) == ({}, {entry.album_id})
